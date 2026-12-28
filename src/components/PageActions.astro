@@ -1,0 +1,58 @@
+---
+/** Copy the page for an AI tool, or open it as plain Markdown. */
+interface Props {
+	src: string;
+}
+const { src } = Astro.props;
+---
+
+<p class="actions print:hidden">
+	<copy-page data-src={src}>
+		<button type="button">Copy as Markdown</button>
+	</copy-page>
+	<a href={src}>View Markdown</a>
+</p>
+
+<style>
+	a {
+		color: var(--sl-color-gray-2);
+		text-decoration-color: var(--sl-color-gray-5);
+		text-underline-offset: 0.2em;
+	}
+	a:hover {
+		color: var(--sl-color-white);
+	}
+	.actions {
+		display: flex;
+		gap: 1rem;
+	}
+	button {
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--sl-color-gray-2);
+		font: inherit;
+		cursor: pointer;
+		text-decoration: underline var(--sl-color-gray-5);
+		text-underline-offset: 0.2em;
+	}
+	button:hover {
+		color: var(--sl-color-white);
+	}
+</style>
+
+<script>
+	class CopyPage extends HTMLElement {
+		connectedCallback() {
+			const button = this.querySelector('button')!;
+			const label = button.textContent;
+			button.addEventListener('click', async () => {
+				const response = await fetch(this.dataset.src!);
+				await navigator.clipboard.writeText(await response.text());
+				button.textContent = 'Copied';
+				setTimeout(() => (button.textContent = label), 2000);
+			});
+		}
+	}
+	customElements.define('copy-page', CopyPage);
+</script>

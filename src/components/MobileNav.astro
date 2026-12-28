@@ -1,0 +1,39 @@
+---
+import { sections } from '../lib/site';
+
+const current = Astro.url.pathname.split('/')[1];
+---
+
+{/* Pages without a sidebar have no menu button, and the header links are hidden on phones. */}
+<nav class="print:hidden" aria-label="Sections">
+	{
+		sections.map(({ id, label }) => (
+			<a href={`/${id}/`} aria-current={id === current ? 'true' : undefined}>
+				{label}
+			</a>
+		))
+	}
+</nav>
+
+<style>
+	nav {
+		display: flex;
+		gap: 1.25rem;
+		margin-bottom: 1.75rem;
+		font-size: 0.9375rem;
+	}
+	a {
+		padding-block: 0.375rem;
+		color: var(--sl-color-gray-2);
+		text-decoration: none;
+	}
+	a[aria-current] {
+		color: var(--sl-color-white);
+		background: linear-gradient(var(--marker), var(--marker)) 0 72% / 100% 0.5em no-repeat;
+	}
+	@media (min-width: 50rem) {
+		nav {
+			display: none;
+		}
+	}
+</style>

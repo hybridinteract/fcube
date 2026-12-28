@@ -1,0 +1,92 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { countTags, getPosts } from '../lib/content';
+import MobileNav from './MobileNav.astro';
+
+/** The page around every list of posts: heading, tags, then the list. */
+interface Props {
+	title: string;
+	heading: string;
+	intro: string;
+	currentTag?: string;
+}
+const { title, heading, intro, currentTag } = Astro.props;
+const tags = countTags(await getPosts());
+---
+
+<StarlightPage
+	frontmatter={{ title, description: intro, template: 'splash', tableOfContents: false, editUrl: false, lastUpdated: false, pagefind: false }}
+>
+	<div class="blog own-heading not-content">
+		<MobileNav />
+		<header>
+			<h1 id="_top">{heading}</h1>
+			<p>{intro}</p>
+			<nav aria-label="Topics">
+				<a href="/blog/" aria-current={currentTag ? undefined : 'page'}>All</a>
+				{
+					tags.map(([tag]) => (
+						<a href={`/blog/tags/${tag}/`} aria-current={tag === currentTag ? 'page' : undefined}>
+							{tag}
+						</a>
+					))
+				}
+				<a class="rss" href="/blog/rss.xml">RSS</a>
+			</nav>
+		</header>
+		<slot />
+	</div>
+</StarlightPage>
+
+<style is:global>
+	.content-panel:has(.blog) {
+		padding: 0 var(--sl-nav-pad-x);
+	}
+	.content-panel:has(.blog) .sl-container {
+		max-width: 60rem;
+	}
+</style>
+
+<style>
+	.blog {
+		padding-block: clamp(2rem, 5vw, 4rem) 2rem;
+	}
+	header {
+		margin-bottom: 2.5rem;
+	}
+	h1 {
+		color: var(--sl-color-white);
+		font-size: clamp(2.25rem, 1.6rem + 2.4vw, 3.25rem);
+		font-weight: 600;
+		letter-spacing: -0.032em;
+		line-height: 1.08;
+		text-wrap: balance;
+	}
+	header p {
+		max-width: 38rem;
+		margin-top: 0.875rem;
+		font-size: 1.125rem;
+	}
+	nav {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.375rem 1.25rem;
+		margin-top: 1.5rem;
+		font-size: 0.9375rem;
+	}
+	header a {
+		padding-block: 0.25rem;
+		color: var(--sl-color-gray-3);
+		text-decoration: none;
+	}
+	header a:hover,
+	header a[aria-current] {
+		color: var(--sl-color-white);
+	}
+	header a[aria-current] {
+		background: linear-gradient(var(--marker), var(--marker)) 0 78% / 100% 0.5em no-repeat;
+	}
+	.rss {
+		margin-inline-start: auto;
+	}
+</style>

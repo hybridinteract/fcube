@@ -1,0 +1,19 @@
+version: 2
+updates:
+  # New conventions: opens a pull request when a template repo has new commits.
+  - package-ecosystem: gitsubmodule
+    directory: /
+    schedule:
+      interval: daily
+  # Astro and Starlight have to move together, so all packages come in one pull request.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      site:
+        patterns: ['*']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

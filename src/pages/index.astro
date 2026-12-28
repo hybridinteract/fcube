@@ -1,0 +1,412 @@
+---
+import { Code } from '@astrojs/starlight/components';
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import MobileNav from '../components/MobileNav.astro';
+import { authorsOf, getPages, getPosts, pageUrl } from '../lib/content';
+import { formatDate } from '../lib/site';
+import { repoCommit, templateRepos } from '../lib/sources';
+
+const service = `class OrderService:
+    async def create_order(self, session: AsyncSession, data: OrderCreate, actor: User) -> Order:
+        order = await self.order_crud.create(session, data, created_by=actor.id)
+        await self.stock_crud.reserve(session, order)
+
+        await session.commit()
+
+        await self.cache.invalidate("orders")
+        await self.audit.log("order.created", order.id)
+        return order`;
+
+const notes = [
+	{ line: 3, text: 'The owner comes from the signed-in user, never from the request body.' },
+	{ line: 6, text: 'One commit per change, and the service makes it. CRUD only flushes.' },
+	{ line: 9, text: 'Audit after the commit, so a rollback never leaves a false entry.' },
+];
+
+const backend = await getPages('backend');
+const frontend = await getPages('frontend');
+const isRule = ({ id }: { id: string }) => id.includes('/rules/');
+const guides = [
+	{
+		id: 'backend',
+		label: 'Backend',
+		pages: backend,
+		about: 'FastAPI, SQLAlchemy and Celery. Where code goes, who owns the transaction, how access is checked.',
+		links: backend.filter(isRule).slice(0, 6),
+	},
+	{
+		id: 'frontend',
+		label: 'Frontend',
+		pages: frontend,
+		about: 'Next.js, TanStack Query and Tailwind. How screens fetch, list, edit and look the same.',
+		links: ['design-system', 'list-pages', 'data-fetching', 'api-layer', 'forms-and-unsaved-work', 'testing']
+			.map((name) => frontend.find((page) => page.id === `frontend/rules/${name}`))
+			.filter((page) => page !== undefined),
+	},
+];
+const posts = (await getPosts()).slice(0, 5);
+const commits = templateRepos.map(repoCommit);
+---
+
+<StarlightPage
+	frontmatter={{ title: 'Hybrid Interactive Engineering', template: 'splash', pagefind: false, editUrl: false, lastUpdated: false, head: [{ tag: 'title', content: 'Hybrid Interactive Engineering' }] }}
+>
+	<div class="landing own-heading not-content">
+		<MobileNav />
+		<section class="hero">
+			<h1 id="_top">The rules we write code by, and why each one exists</h1>
+			<div class="lead">
+				<p>
+					Backend and frontend conventions, read straight from our template repos, so this site always says what
+					the code says.
+				</p>
+				<p class="actions">
+					<button type="button" data-search>Search the rules</button>
+					<a href="/handbook/">Start with the handbook</a>
+				</p>
+			</div>
+		</section>
+
+		<figure class="annotated">
+			<Code code={service} lang="python" title="app/orders/services.py" mark={notes.map(({ line }) => line)} />
+			<figcaption>
+				<ol>
+					{
+						notes.map(({ line, text }) => (
+							<li style={`--line: ${line}`}>
+								<span class="line">Line {line}</span>
+								{text}
+							</li>
+						))
+					}
+				</ol>
+				<a href="/backend/rules/layering/">Read the layering rule</a>
+			</figcaption>
+		</figure>
+
+		<section class="entries" aria-label="Sections">
+			{
+				guides.map(({ id, label, about, links, pages }) => (
+					<div class="entry">
+						<h2>
+							<a href={`/${id}/`}>{label}</a>
+						</h2>
+						<p>{about}</p>
+						<ul>
+							{links.map((page) => (
+								<li>
+									<a href={`/${page.id}/`}>{page.data.sidebar.label ?? page.data.title}</a>
+								</li>
+							))}
+						</ul>
+						<a class="all" href={`/${id}/`}>
+							All {pages.length} {id} pages
+						</a>
+					</div>
+				))
+			}
+			<div class="entry">
+				<h2><a href="/blog/">Blog</a></h2>
+				<p>What broke, what we changed and what we would do again, by the people who did it.</p>
+				<div class="publish">
+					<h3>Publish a post</h3>
+					<p>
+						Run <code>npm run new-post</code> or add a Markdown file to <code>src/content/blog</code> and open a pull request. It goes live when
+						the pull request is merged.
+					</p>
+				</div>
+				<a class="all" href="/blog/">All posts</a>
+				<a class="all" href="/blog/rss.xml">RSS feed</a>
+			</div>
+		</section>
+
+		<section class="posts">
+			<h2>Latest posts</h2>
+			<ul>
+				{
+					posts.map((post) => (
+						<li>
+							<time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+							<div>
+								<h3>
+									<a href={pageUrl(post)}>{post.data.title}</a>
+								</h3>
+								<p>{post.data.description}</p>
+							</div>
+							<span class="by">{authorsOf(post).map(({ name }) => name).join(', ')}</span>
+						</li>
+					))
+				}
+			</ul>
+		</section>
+
+		<footer class="built">
+			Built from{' '}
+			{
+				commits.map(({ repo, name, hash, date }, index) => (
+					<>
+						{index > 0 && ' and '}
+						<a href={`https://github.com/${repo}/commit/${hash}`}>{name}</a>, {formatDate(date)}
+					</>
+				))
+			}.
+		</footer>
+	</div>
+</StarlightPage>
+
+<script>
+	document.querySelector('[data-search]')?.addEventListener('click', (event) => {
+		// Starlight closes the dialog on any click outside it, and this click is outside it.
+		event.stopPropagation();
+		document.querySelector<HTMLButtonElement>('site-search button[data-open-modal]')?.click();
+	});
+</script>
+
+<style is:global>
+	.content-panel:has(.landing) {
+		padding: 0 var(--sl-nav-pad-x);
+	}
+	.content-panel:has(.landing) .sl-container {
+		max-width: 72rem;
+	}
+</style>
+
+<style>
+	.landing {
+		padding-block: clamp(2.5rem, 6vw, 5rem) 2rem;
+	}
+	.hero {
+		display: grid;
+		gap: 1.5rem;
+		margin-bottom: 3rem;
+	}
+	h1 {
+		max-width: 18ch;
+		color: var(--sl-color-white);
+		font-size: clamp(2.25rem, 1.4rem + 3.4vw, 4rem);
+		font-weight: 600;
+		letter-spacing: -0.035em;
+		line-height: 1.04;
+		text-wrap: balance;
+	}
+	.lead {
+		max-width: 27rem;
+		font-size: 1.125rem;
+		line-height: 1.55;
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 1.25rem;
+		margin-top: 1.25rem;
+		font-size: 1rem;
+	}
+	.actions button {
+		padding: 0.625rem 1rem;
+		border: 0;
+		border-radius: 6px;
+		background: var(--sl-color-white);
+		color: var(--sl-color-black);
+		font: inherit;
+		font-weight: 500;
+		cursor: pointer;
+	}
+	.actions button:hover {
+		background: var(--sl-color-gray-2);
+	}
+	.landing a {
+		color: var(--sl-color-white);
+		text-decoration-color: var(--sl-color-gray-5);
+		text-underline-offset: 0.2em;
+	}
+	.landing a:hover {
+		text-decoration-color: currentColor;
+	}
+
+	.annotated {
+		margin: 0;
+	}
+	.annotated :global(.expressive-code) {
+		min-width: 0;
+	}
+	figcaption {
+		font-size: 0.9375rem;
+		line-height: 1.45;
+	}
+	figcaption ol {
+		display: grid;
+		gap: 0.75rem;
+		margin: 1rem 0;
+		padding: 0;
+		list-style: none;
+	}
+	.line {
+		display: block;
+		color: var(--sl-color-gray-3);
+		font-size: var(--sl-text-sm);
+	}
+
+	.entries {
+		display: grid;
+		margin-top: 4.5rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 12px;
+	}
+	.entry {
+		padding: 1.75rem;
+	}
+	.entry + .entry {
+		border-top: 1px solid var(--sl-color-gray-5);
+	}
+	.entry h2,
+	.posts h2 {
+		color: var(--sl-color-white);
+		font-size: 1.5rem;
+		font-weight: 600;
+		letter-spacing: -0.02em;
+		line-height: 1.2;
+	}
+	.entry h2 a {
+		text-decoration: none;
+	}
+	.entry > p {
+		margin-top: 0.5rem;
+	}
+	.entry ul {
+		margin: 1.25rem 0;
+		padding: 0;
+		list-style: none;
+	}
+	.entry li a {
+		display: block;
+		padding-block: 0.4375rem;
+		border-top: 1px solid var(--sl-color-gray-6);
+		text-decoration: none;
+	}
+	.entry li a:hover,
+	.entry h2 a:hover {
+		text-decoration: underline;
+	}
+	.all {
+		margin-inline-end: 1.25rem;
+		font-size: 0.9375rem;
+	}
+	.publish {
+		margin-block: 1.25rem;
+		padding: 1rem 1.125rem;
+		border-radius: 8px;
+		background: var(--surface);
+	}
+	.publish h3 {
+		color: var(--sl-color-white);
+		font-size: 1rem;
+		font-weight: 600;
+	}
+	.publish p {
+		margin-top: 0.25rem;
+		font-size: 0.9375rem;
+	}
+	code {
+		font-family: var(--__sl-font-mono);
+		font-size: 0.875em;
+		overflow-wrap: anywhere;
+	}
+
+	.posts {
+		margin-top: 4.5rem;
+	}
+	.posts ul {
+		margin-top: 1rem;
+		padding: 0;
+		list-style: none;
+	}
+	.posts li {
+		display: grid;
+		gap: 0.25rem 2rem;
+		padding-block: 1.25rem;
+		border-top: 1px solid var(--sl-color-gray-5);
+	}
+	.posts h3 {
+		font-size: 1.125rem;
+		font-weight: 600;
+		letter-spacing: -0.01em;
+		line-height: 1.35;
+	}
+	.posts h3 a {
+		text-decoration: none;
+	}
+	.posts h3 a:hover {
+		text-decoration: underline;
+	}
+	time,
+	.by,
+	.built {
+		color: var(--sl-color-gray-3);
+		font-size: 0.9375rem;
+	}
+	.built {
+		margin-top: 4rem;
+		padding-top: 1.25rem;
+		border-top: 1px solid var(--sl-color-gray-5);
+	}
+
+	@media (min-width: 62rem) {
+		.hero {
+			grid-template-columns: 1fr 24rem;
+			align-items: end;
+			gap: 3rem;
+			margin-bottom: 3.5rem;
+		}
+		.annotated {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) 21rem;
+		}
+		.annotated :global(.expressive-code pre) {
+			overflow: hidden;
+		}
+		/* Each note sits level with the line it explains, joined to it by a rule. */
+		figcaption {
+			position: relative;
+		}
+		figcaption ol {
+			margin: 0;
+		}
+		figcaption li {
+			--row: 1.34375rem;
+			position: absolute;
+			top: calc(2.9375rem + (var(--line) - 1) * var(--row));
+			padding-inline-start: 3.5rem;
+		}
+		figcaption li::before {
+			content: '';
+			position: absolute;
+			top: 0.6875rem;
+			inset-inline-start: 0;
+			width: 2.75rem;
+			border-top: 2px solid var(--marker-solid);
+		}
+		.line {
+			position: absolute;
+			clip-path: inset(50%);
+		}
+		figcaption > a {
+			position: absolute;
+			top: calc(100% + 0.75rem);
+			inset-inline-start: 3.5rem;
+		}
+	}
+	@media (min-width: 50rem) {
+		.entries {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+		.entry + .entry {
+			border-top: 0;
+			border-inline-start: 1px solid var(--sl-color-gray-5);
+		}
+		.posts li {
+			grid-template-columns: 8rem 1fr auto;
+			align-items: baseline;
+		}
+	}
+</style>

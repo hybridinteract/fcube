@@ -1,0 +1,58 @@
+<script>
+	/** Draw each diagram when it comes near the screen, in the site's colours, and again when the theme changes. */
+	const blocks = [...document.querySelectorAll<HTMLElement>('pre.mermaid')];
+	const sources = new Map(blocks.map((block) => [block, block.textContent ?? '']));
+	const visible = new Set<HTMLElement>();
+	let count = 0;
+
+	async function draw(targets: Iterable<HTMLElement>) {
+		const { default: mermaid } = await import('mermaid');
+		const css = getComputedStyle(document.documentElement);
+		const color = (name: string) => css.getPropertyValue(name).trim();
+		// Mermaid drops the whole list if one name has a colon in it, and Astro's fallback fonts do.
+		const fontFamily = color('--font-sans').split(',')[0]!;
+		mermaid.initialize({
+			startOnLoad: false,
+			theme: 'base',
+			fontFamily,
+			themeVariables: {
+				fontFamily,
+				darkMode: document.documentElement.dataset.theme === 'dark',
+				fontSize: '14px',
+				background: color('--sl-color-black'),
+				primaryColor: color('--diagram-node'),
+				primaryBorderColor: color('--diagram-line'),
+				primaryTextColor: color('--sl-color-white'),
+				lineColor: color('--diagram-line'),
+				textColor: color('--sl-color-gray-2'),
+				clusterBkg: color('--diagram-group'),
+				clusterBorder: color('--sl-color-gray-5'),
+				edgeLabelBackground: color('--sl-color-black'),
+			},
+		});
+		for (const block of targets) {
+			try {
+				const { svg } = await mermaid.render(`diagram-${count++}`, sources.get(block)!);
+				block.innerHTML = svg;
+				block.dataset.drawn = '';
+			} catch (error) {
+				console.error('Mermaid could not draw this diagram', error);
+			}
+		}
+	}
+
+	const observer = new IntersectionObserver(
+		(entries) => {
+			const targets = entries.filter((e) => e.isIntersecting).map((e) => e.target as HTMLElement);
+			if (!targets.length) return;
+			for (const block of targets) {
+				observer.unobserve(block);
+				visible.add(block);
+			}
+			draw(targets);
+		},
+		{ rootMargin: '400px' }
+	);
+	blocks.forEach((block) => observer.observe(block));
+	new MutationObserver(() => draw(visible)).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+</script>

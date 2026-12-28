@@ -1,0 +1,222 @@
+/*
+ * Ink on white, one highlighter. Blue ink is for links, the highlighter only marks "this one":
+ * the current page, the current heading, the marked line of code.
+ */
+:root {
+	--sl-font: var(--font-sans);
+	--sl-font-mono: var(--font-mono);
+
+	/* Dark */
+	--sl-color-white: #f3f6fc;
+	--sl-color-gray-1: #e0e6f1;
+	--sl-color-gray-2: #c0c9db;
+	--sl-color-gray-3: #8f9bb5;
+	--sl-color-gray-4: #56627f;
+	--sl-color-gray-5: #2b3650;
+	--sl-color-gray-6: #1c2539;
+	--sl-color-black: #101728;
+	--sl-color-accent-low: #1d2c5c;
+	--sl-color-accent: #7f9cff;
+	--sl-color-accent-high: #b3c5ff;
+	--sl-color-bg-nav: var(--sl-color-black);
+	--sl-color-bg-sidebar: var(--sl-color-black);
+	--sl-color-hairline: var(--sl-color-gray-6);
+	--sl-color-hairline-light: var(--sl-color-gray-6);
+	--sl-color-hairline-shade: var(--sl-color-gray-6);
+	--surface: #172035;
+	--marker: rgb(255 212 59 / 24%);
+	--marker-solid: #f5c93a;
+	--marker-code: rgb(255 212 59 / 15%);
+	--code-surface: #141c30;
+	--code-border: #232d45;
+	--diagram-node: #1c2539;
+	--diagram-group: #141c30;
+	--diagram-line: #7a88a8;
+
+	--sl-text-h1: 2.25rem;
+	--sl-text-h2: 1.5rem;
+	--sl-text-h3: 1.1875rem;
+	--sl-text-h4: 1rem;
+	--sl-text-code: 0.8125rem;
+	--sl-text-code-sm: 0.875em;
+	--sl-line-height: 1.65;
+	--sl-line-height-headings: 1.2;
+	--sl-content-width: 46rem;
+	--sl-sidebar-width: 17rem;
+	--sl-shadow-sm: none;
+}
+
+:root[data-theme='light'] {
+	--sl-color-white: #121b30;
+	--sl-color-gray-1: #1f2a44;
+	--sl-color-gray-2: #3a4560;
+	--sl-color-gray-3: #5d6883;
+	--sl-color-gray-4: #8e98ae;
+	--sl-color-gray-5: #d8dde7;
+	--sl-color-gray-6: #e9ecf2;
+	--sl-color-gray-7: #f5f7fa;
+	--sl-color-black: #ffffff;
+	--sl-color-accent-low: #e4eaff;
+	--sl-color-accent: #2548c9;
+	--sl-color-accent-high: #1a3391;
+	--surface: #f5f7fa;
+	--marker: #ffe88a;
+	--marker-solid: #ffd43b;
+	--marker-code: #fff5cc;
+	--code-surface: #fbfcfd;
+	--code-border: #e3e7ee;
+	--diagram-node: #f5f7fa;
+	--diagram-group: #fbfcfd;
+	--diagram-line: #7b869e;
+}
+
+body {
+	-webkit-font-smoothing: antialiased;
+}
+
+/* Page frame */
+.content-panel + .content-panel {
+	border-top: 0;
+	padding-top: 0;
+}
+h1,
+h2,
+h3 {
+	word-spacing: 0.06em;
+}
+h1#_top {
+	letter-spacing: -0.028em;
+	text-wrap: balance;
+}
+.right-sidebar {
+	border-inline-start: 0 !important;
+}
+
+/* Sidebar */
+.sidebar-content {
+	padding-top: 1.5rem;
+}
+.sidebar-content .large {
+	font-size: var(--sl-text-base);
+}
+@media (min-width: 50rem) {
+	.sidebar-content .large {
+		font-size: var(--sl-text-sm);
+	}
+}
+.sidebar-content .top-level > li > a.large {
+	font-weight: 400;
+	color: var(--sl-color-gray-2);
+}
+.sidebar-content .top-level > li + li {
+	margin-top: 0;
+}
+.sidebar-content .top-level > li:has(> details) {
+	margin-top: 1.5rem;
+}
+.sidebar-content ul ul li {
+	margin-inline-start: 0;
+	padding-inline-start: 0;
+	border: 0;
+}
+.sidebar-content summary .caret {
+	font-size: 0.875rem;
+	color: var(--sl-color-gray-4);
+}
+.sidebar-content a:hover {
+	background: var(--surface);
+}
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover {
+	background: var(--marker);
+	color: var(--sl-color-white);
+	font-weight: 500;
+}
+
+/* On this page */
+.right-sidebar-panel h2 {
+	font-size: var(--sl-text-sm);
+	font-weight: 600;
+}
+.right-sidebar-panel a {
+	font-size: var(--sl-text-xs);
+	line-height: 1.4;
+	padding-block: 0.25rem;
+}
+starlight-toc a[aria-current='true'] {
+	color: var(--sl-color-white);
+	font-weight: 500;
+}
+starlight-toc a[aria-current='true'] span {
+	background: linear-gradient(var(--marker), var(--marker)) 0 88% / 100% 0.5em no-repeat;
+}
+
+/* Content */
+.sl-markdown-content {
+	letter-spacing: -0.003em;
+}
+.sl-markdown-content :is(h2, h3, h4) {
+	letter-spacing: -0.018em;
+}
+.sl-markdown-content .sl-heading-wrapper.level-h2 {
+	margin-top: 2.75rem !important;
+}
+.sl-markdown-content .sl-heading-wrapper.level-h3 {
+	margin-top: 2rem !important;
+}
+.sl-markdown-content hr {
+	display: none;
+}
+.sl-markdown-content a:not(:where(.not-content *)) {
+	text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+	text-underline-offset: 0.18em;
+}
+.sl-markdown-content code:not(:where(.not-content *, pre *)) {
+	border-radius: 4px;
+	background: var(--sl-color-gray-6);
+	color: var(--sl-color-gray-1);
+	padding: 0.1em 0.3em;
+}
+.sl-markdown-content a code:not(:where(.not-content *)) {
+	color: inherit;
+}
+.sl-markdown-content blockquote:not(:where(.not-content *)) {
+	border-inline-start: 3px solid var(--sl-color-gray-5);
+	color: var(--sl-color-gray-3);
+}
+.sl-markdown-content table:not(:where(.not-content *)) {
+	font-size: 0.9375rem;
+	line-height: 1.5;
+}
+.sl-markdown-content :is(th, td):not(:where(.not-content *)) {
+	padding-block: 0.625rem;
+	border-color: var(--sl-color-gray-6);
+}
+.sl-markdown-content th:not(:where(.not-content *)) {
+	border-color: var(--sl-color-gray-5);
+}
+.sl-markdown-content pre.mermaid {
+	overflow-x: auto;
+	padding: 1.5rem;
+	border: 1px solid var(--sl-color-gray-6);
+	border-radius: 10px;
+	color: var(--sl-color-gray-3);
+	text-align: center;
+}
+.sl-markdown-content pre.mermaid:not([data-drawn]) {
+	min-height: 12rem;
+	color: transparent;
+}
+.sl-markdown-content pre.mermaid svg {
+	margin-inline: auto;
+}
+.starlight-aside {
+	border: 0;
+	border-radius: 10px;
+	background: var(--surface);
+}
+
+/* Pages that bring their own heading: the landing page and the blog. */
+.content-panel:has(+ .content-panel .own-heading) {
+	display: none;
+}
