@@ -1,36 +1,22 @@
 ---
-title: "About us"
-description: "Who we are and what we believe about engineering."
+title: About us
+description: Who we are and what we believe about engineering.
 sidebar:
   order: 9
 ---
 
-Welcome to the engineering documentation hub for **Hybridinteractive Consultancy (HIC)**.
+**Hybrid Interactive** is an engineering-first consultancy. This site is our developer reference: the general practices we follow to develop software applications.
 
-This site serves as the central reference for our engineering standards, technology stack, and development workflows. It is designed to help our team build consistent, high-quality software that solves real problems.
+We believe in:
 
----
+- **Simplicity:** we prefer simple, reliable systems over complex ones.
+- **Quality:** we write code that can be maintained and tested.
+- **Pragmatism:** we pick the right tool for the problem, not the newest one.
 
-:::note[On the Craft of Software Engineering]
-In the era of generative AI, it's easy to assume that software engineering is becoming obsolete—after all, code can now be produced on demand. But this view misunderstands what engineering has always been.
+## Engineering when agents write the code
 
-Software engineering was never just about typing code. It is about framing problems correctly, making disciplined architectural decisions, weighing trade-offs, and building systems that can grow without becoming fragile. AI-assisted code generation is a powerful multiplier, yet it amplifies the engineer's judgment rather than replacing it.
+It's easy to think that software engineering is going away, now that code can be produced on demand. But typing code was never the hard part. The work is framing the problem correctly, choosing an architecture, weighing trade-offs, and building systems that can grow without becoming fragile.
 
-This shift is simply the next step in a long evolution of tools—from assembly to higher-level languages, from IDE refactoring to intelligent assistants. Each advance removed friction, but none removed the need for clear thinking.
+Agents are one more step in a long line of tools, from assembly to higher-level languages to IDE refactoring. Each step removed friction. None removed the need to think clearly.
 
-A generated function has little value unless we understand what to build, where it belongs, how it fits existing patterns, and why it is better than the alternatives. Those questions define real engineering.
-
-The best engineers have always been those who think clearly, communicate crisply, and design deliberately. Today's tools allow us to focus more on those essentials—and less on syntax.
-:::
-
----
-
-## About Us
-
-**Hybrid Interactive** is an engineering-first consultancy. We believe in:
-
-- **Simplicity**: We prefer simple, reliable systems over complex ones.
-- **Quality**: We write code that is maintainable and testable.
-- **Pragmatism**: We solve problems with the right tools, not just the newest ones.
-
-This documentation is a living resource. If you see something that can be improved, please contribute.
+A generated function is worth little until someone knows what to build, where it belongs, how it fits what's already there, and why it's better than the alternatives. An agent multiplies that judgment. It doesn't replace it.

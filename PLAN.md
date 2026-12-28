@@ -10,7 +10,7 @@ Delete this file when phase 6 is done.
 | 3. Blog | Posts as Markdown files, authors, tags, RSS, drafts, `npm run new-post` | A developer can publish with one pull request | Done on `starlight-site` |
 | 4. Safety | Redirects for all 13 old URLs, link check, private-name check, CI, Dependabot | A broken link or a private name fails the build | Done on `starlight-site` |
 | 5. Launch | See below | The new site is live on the same domain | Needs a go-ahead |
-| 6. Content | Review the handbook, the first real posts, what else to publish from the templates | Planned together after launch | Not started |
+| 6. Content | Home page and handbook written around coding agents, then the first real posts and what else to publish from the templates | Every page is reviewed and the questions below are answered | Home page, handbook intro and agents page done. The conventions are unchanged |
 
 ## Phase 5, in order
 
@@ -24,6 +24,6 @@ Delete this file when phase 6 is done.
 ## Phase 6, open questions
 
 - Move the import's rewording (`src/lib/private-names.ts`) and omissions (`omit` in `src/lib/sources.ts`) back into the template repos.
-- `handbook/project-structure` and `handbook/backend-prompt` predate the current template. Update them or point to it.
+- `handbook/project-structure` and `handbook/backend-prompt` predate the current template. Update them, or remove them and redirect.
 - Publish the module READMEs of `fastapi-template` (CRUD, cache, background jobs) as well?
 - Which licence covers the site text? `LICENSE` is MIT in a personal name.

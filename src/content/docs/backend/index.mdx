@@ -10,13 +10,15 @@ import PageList from '../../../components/PageList.astro';
 
 Every backend starts as a copy of [fastapi-template](https://github.com/hybridinteract/fastapi-template). These pages are read from that repo when the site is built, so a rule is changed there and never here.
 
+The same files guide the coding agents. See [how a rule reaches the agent](../handbook/agents.md#how-a-rule-reaches-the-agent).
+
 ## Start here
 
 <PageList section="backend" />
 
 ## Rules
 
-One topic per page. Claude Code loads the matching rule when it opens a file the rule covers.
+One topic per page. When Claude Code opens a file that a rule covers, the rule loads by itself.
 
 <PageList section="backend" folder="rules" />
 

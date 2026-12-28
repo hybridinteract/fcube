@@ -11,7 +11,7 @@ export const GET: APIRoute = async ({ site }) => {
 	});
 	const intro = [
 		'# Hybrid Interactive Engineering',
-		'> Conventions for our FastAPI backends and Next.js frontends. Every link below is plain Markdown.',
+		'> The developer reference for Hybrid Interactive: the practices and rules for our FastAPI backends and Next.js frontends. Before you write code, open the pages that match the task. Every link below is plain Markdown.',
 		`Everything in one file: ${new URL('/llms-full.txt', site)}`,
 	];
 	return new Response(`${[...intro, ...sections].join('\n\n')}\n`);

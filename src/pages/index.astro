@@ -1,47 +1,32 @@
 ---
-import { Code } from '@astrojs/starlight/components';
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import MobileNav from '../components/MobileNav.astro';
+import Slips from '../components/Slips.astro';
 import { authorsOf, getPages, getPosts, pageUrl } from '../lib/content';
 import { formatDate } from '../lib/site';
 import { repoCommit, templateRepos } from '../lib/sources';
 
-const service = `class OrderService:
-    async def create_order(self, session: AsyncSession, data: OrderCreate, actor: User) -> Order:
-        order = await self.order_crud.create(session, data, created_by=actor.id)
-        await self.stock_crud.reserve(session, order)
-
-        await session.commit()
-
-        await self.cache.invalidate("orders")
-        await self.audit.log("order.created", order.id)
-        return order`;
-
-const notes = [
-	{ line: 3, text: 'The owner comes from the signed-in user, never from the request body.' },
-	{ line: 6, text: 'One commit per change, and the service makes it. CRUD only flushes.' },
-	{ line: 9, text: 'Audit after the commit, so a rollback never leaves a false entry.' },
-];
+const prompt = `Before you write code, read ${new URL('/llms.txt', Astro.site)} and open the pages that match the task. Follow them over your own habits. If a page and the existing code disagree, stop and ask.`;
 
 const backend = await getPages('backend');
 const frontend = await getPages('frontend');
-const isRule = ({ id }: { id: string }) => id.includes('/rules/');
+/** The rules to read first, in this order. */
+const pick = (pages: typeof backend, section: string, names: string[]) =>
+	names.map((name) => pages.find(({ id }) => id === `${section}/rules/${name}`)).filter((page) => page !== undefined);
 const guides = [
 	{
 		id: 'backend',
 		label: 'Backend',
 		pages: backend,
 		about: 'FastAPI, SQLAlchemy and Celery. Where code goes, who owns the transaction, how access is checked.',
-		links: backend.filter(isRule).slice(0, 6),
+		links: pick(backend, 'backend', ['layering', 'routes-and-di', 'models-and-migrations', 'permissions', 'background-tasks', 'tests']),
 	},
 	{
 		id: 'frontend',
 		label: 'Frontend',
 		pages: frontend,
 		about: 'Next.js, TanStack Query and Tailwind. How screens fetch, list, edit and look the same.',
-		links: ['design-system', 'list-pages', 'data-fetching', 'api-layer', 'forms-and-unsaved-work', 'testing']
-			.map((name) => frontend.find((page) => page.id === `frontend/rules/${name}`))
-			.filter((page) => page !== undefined),
+		links: pick(frontend, 'frontend', ['design-system', 'list-pages', 'data-fetching', 'api-layer', 'forms-and-unsaved-work', 'testing']),
 	},
 ];
 const posts = (await getPosts()).slice(0, 5);
@@ -54,35 +39,35 @@ const commits = templateRepos.map(repoCommit);
 	<div class="landing own-heading not-content">
 		<MobileNav />
 		<section class="hero">
-			<h1 id="_top">The rules we write code by, and why each one exists</h1>
+			<h1 id="_top">The developer reference for Hybrid Interactive</h1>
 			<div class="lead">
 				<p>
-					Backend and frontend conventions, read straight from our template repos, so this site always says what
-					the code says.
+					These are the general practices we follow to develop software applications. We keep updating and
+					improving them, step by step, in line with modern software engineering practices.
 				</p>
+				<p>AI agents now generate about 99% of our code, so this site covers:</p>
+				<ul>
+					<li><a href="/handbook/agents/#set-up-a-project">How to set up a project</a></li>
+					<li>The rules for <a href="/backend/">backend</a> and <a href="/frontend/">frontend</a></li>
+					<li><a href="/handbook/">The software engineering practices we follow</a></li>
+					<li><a href="/handbook/agents/">How our ecosystem keeps agents on track</a>, and easy for developers to manage</li>
+				</ul>
 				<p class="actions">
 					<button type="button" data-search>Search the rules</button>
-					<a href="/handbook/">Start with the handbook</a>
 				</p>
 			</div>
 		</section>
 
-		<figure class="annotated">
-			<Code code={service} lang="python" title="app/orders/services.py" mark={notes.map(({ line }) => line)} />
-			<figcaption>
-				<ol>
-					{
-						notes.map(({ line, text }) => (
-							<li style={`--line: ${line}`}>
-								<span class="line">Line {line}</span>
-								{text}
-							</li>
-						))
-					}
-				</ol>
-				<a href="/backend/rules/layering/">Read the layering rule</a>
-			</figcaption>
-		</figure>
+		<section class="slips" aria-labelledby="slips">
+			<h2 id="slips">How our ecosystem keeps agents on track</h2>
+			<p class="intro">The rules load while the agent works, and tests and lint stop many mistakes before review. Two examples:</p>
+			<Slips />
+			<p class="note">
+				We broke both rules on purpose to get these messages, then shortened them. Not every rule has a check.
+				Whether the code belongs there, does the right thing or should exist at all is still decided by a person,
+				in review.
+			</p>
+		</section>
 
 		<section class="entries" aria-label="Sections">
 			{
@@ -117,6 +102,17 @@ const commits = templateRepos.map(repoCommit);
 				</div>
 				<a class="all" href="/blog/">All posts</a>
 				<a class="all" href="/blog/rss.xml">RSS feed</a>
+			</div>
+		</section>
+
+		<section class="prompt" aria-labelledby="prompt">
+			<div>
+				<h2 id="prompt">Not using our templates?</h2>
+				<p>Projects made from a template already have the rules. Anywhere else, give your agent this.</p>
+			</div>
+			<div class="box">
+				<p data-prompt>{prompt}</p>
+				<button type="button" data-copy>Copy the prompt</button>
 			</div>
 		</section>
 
@@ -160,6 +156,14 @@ const commits = templateRepos.map(repoCommit);
 		event.stopPropagation();
 		document.querySelector<HTMLButtonElement>('site-search button[data-open-modal]')?.click();
 	});
+
+	const copy = document.querySelector<HTMLButtonElement>('[data-copy]')!;
+	const label = copy.textContent;
+	copy.addEventListener('click', async () => {
+		await navigator.clipboard.writeText(document.querySelector('[data-prompt]')!.textContent!);
+		copy.textContent = 'Copied';
+		setTimeout(() => (copy.textContent = label), 2000);
+	});
 </script>
 
 <style is:global>
@@ -177,29 +181,39 @@ const commits = templateRepos.map(repoCommit);
 	}
 	.hero {
 		display: grid;
-		gap: 1.5rem;
-		margin-bottom: 3rem;
+		gap: 1.75rem;
 	}
 	h1 {
-		max-width: 18ch;
 		color: var(--sl-color-white);
-		font-size: clamp(2.25rem, 1.4rem + 3.4vw, 4rem);
+		font-size: clamp(2.25rem, 1.25rem + 4.2vw, 4.375rem);
 		font-weight: 600;
-		letter-spacing: -0.035em;
-		line-height: 1.04;
-		text-wrap: balance;
+		letter-spacing: -0.04em;
+		line-height: 1;
 	}
 	.lead {
-		max-width: 27rem;
+		max-width: 30rem;
 		font-size: 1.125rem;
 		line-height: 1.55;
+	}
+	.lead p + p {
+		margin-top: 1rem;
+	}
+	.lead ul {
+		margin: 0.5rem 0 0;
+		padding-inline-start: 1.125rem;
+	}
+	.lead li {
+		padding-block: 0.1875rem;
+	}
+	.lead li::marker {
+		color: var(--sl-color-gray-4);
 	}
 	.actions {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 1.25rem;
-		margin-top: 1.25rem;
+		gap: 0.75rem;
+		margin-top: 1.5rem;
 		font-size: 1rem;
 	}
 	.actions button {
@@ -224,27 +238,17 @@ const commits = templateRepos.map(repoCommit);
 		text-decoration-color: currentColor;
 	}
 
-	.annotated {
-		margin: 0;
+	.slips {
+		margin-top: clamp(3.5rem, 7vw, 5.5rem);
+		padding-top: 1.75rem;
+		border-top: 1px solid var(--sl-color-gray-5);
 	}
-	.annotated :global(.expressive-code) {
-		min-width: 0;
+	.intro {
+		margin-block: 0.5rem 2rem;
 	}
-	figcaption {
-		font-size: 0.9375rem;
-		line-height: 1.45;
-	}
-	figcaption ol {
-		display: grid;
-		gap: 0.75rem;
-		margin: 1rem 0;
-		padding: 0;
-		list-style: none;
-	}
-	.line {
-		display: block;
-		color: var(--sl-color-gray-3);
-		font-size: var(--sl-text-sm);
+	.note {
+		max-width: 46rem;
+		margin-top: 2.25rem;
 	}
 
 	.entries {
@@ -259,7 +263,9 @@ const commits = templateRepos.map(repoCommit);
 	.entry + .entry {
 		border-top: 1px solid var(--sl-color-gray-5);
 	}
+	.slips h2,
 	.entry h2,
+	.prompt h2,
 	.posts h2 {
 		color: var(--sl-color-white);
 		font-size: 1.5rem;
@@ -313,6 +319,39 @@ const commits = templateRepos.map(repoCommit);
 		overflow-wrap: anywhere;
 	}
 
+	.prompt {
+		display: grid;
+		gap: 1.25rem;
+		margin-top: 4.5rem;
+	}
+	.prompt h2 + p {
+		margin-top: 0.5rem;
+	}
+	.box {
+		padding: 1.25rem;
+		border-radius: 8px;
+		background: var(--surface);
+		color: var(--sl-color-white);
+	}
+	.box p {
+		overflow-wrap: anywhere;
+	}
+	.box button {
+		margin-top: 0.875rem;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		font-weight: 500;
+		text-decoration: underline var(--sl-color-gray-4);
+		text-underline-offset: 0.2em;
+		cursor: pointer;
+	}
+	.box button:hover {
+		text-decoration-color: currentColor;
+	}
+
 	.posts {
 		margin-top: 4.5rem;
 	}
@@ -353,50 +392,16 @@ const commits = templateRepos.map(repoCommit);
 
 	@media (min-width: 62rem) {
 		.hero {
-			grid-template-columns: 1fr 24rem;
-			align-items: end;
+			grid-template-columns: 1fr 29rem;
+			align-items: start;
 			gap: 3rem;
-			margin-bottom: 3.5rem;
-		}
-		.annotated {
-			display: grid;
-			grid-template-columns: minmax(0, 1fr) 21rem;
-		}
-		.annotated :global(.expressive-code pre) {
-			overflow: hidden;
-		}
-		/* Each note sits level with the line it explains, joined to it by a rule. */
-		figcaption {
-			position: relative;
-		}
-		figcaption ol {
-			margin: 0;
-		}
-		figcaption li {
-			--row: 1.34375rem;
-			position: absolute;
-			top: calc(2.9375rem + (var(--line) - 1) * var(--row));
-			padding-inline-start: 3.5rem;
-		}
-		figcaption li::before {
-			content: '';
-			position: absolute;
-			top: 0.6875rem;
-			inset-inline-start: 0;
-			width: 2.75rem;
-			border-top: 2px solid var(--marker-solid);
-		}
-		.line {
-			position: absolute;
-			clip-path: inset(50%);
-		}
-		figcaption > a {
-			position: absolute;
-			top: calc(100% + 0.75rem);
-			inset-inline-start: 3.5rem;
 		}
 	}
 	@media (min-width: 50rem) {
+		.prompt {
+			grid-template-columns: 1fr 2fr;
+			gap: 3rem;
+		}
 		.entries {
 			grid-template-columns: repeat(3, minmax(0, 1fr));
 		}

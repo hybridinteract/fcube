@@ -23,9 +23,11 @@ flowchart LR
 
 Each template is pinned to a commit, so nothing changes here without a pull request. A good first page to read is [layering](fastapi-template/.claude/rules/layering.md), which explains why the service owns the transaction.
 
-## For AI tools
+## Written for agents too
 
-Every page has a "Copy as Markdown" button, and [llms.txt](/llms.txt) lists them all.
+AI agents now generate about 99% of our code, and they follow these same files. In a project made from a template, the rules load while the agent works, and tests and lint stop many of the mistakes. [How our ecosystem keeps agents on track](../docs/handbook/agents.md) explains each step.
+
+For any other project, every page has a "Copy as Markdown" button, and [llms.txt](/llms.txt) lists them all.
 
 ## Write something
 

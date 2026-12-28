@@ -1,0 +1,168 @@
+---
+/**
+ * Two rules broken on purpose, one per template, and what stopped the agent. The messages are real
+ * output, shortened. If a check changes its wording in a template, run it again and update the text.
+ */
+interface Step {
+	label: string;
+	code?: string;
+	/** The rule as its file words it. */
+	rule?: string;
+	href?: string;
+	kind?: 'slip' | 'stop';
+}
+
+const sessions: { title: string; steps: Step[] }[] = [
+	{
+		title: 'Backend: a commit in the wrong layer',
+		steps: [
+			{ label: 'The agent opens a file', code: 'app/orders/crud.py' },
+			{
+				label: 'The rule for that file loads by itself',
+				rule: 'CRUD is flush-only. The service owns the transaction.',
+				href: '/backend/rules/layering/',
+			},
+			{ label: 'The agent breaks it anyway', code: 'await session.commit()', kind: 'slip' },
+			{
+				label: 'A test fails and says where',
+				code: 'Move the commit into the service that calls this.\n  app/orders/crud.py:10  .commit() in the CRUD layer',
+				kind: 'stop',
+			},
+			{ label: 'The agent fixes it', code: 'await session.flush()' },
+		],
+	},
+	{
+		title: 'Frontend: a button made by hand',
+		steps: [
+			{ label: 'The agent starts on a screen', code: 'src/components/orders/OrderActions.tsx' },
+			{
+				label: 'The skill for building screens loads',
+				rule: 'Colours come only from the tokens, by name.',
+				href: '/frontend/rules/styling/',
+			},
+			{ label: 'The agent breaks it anyway', code: '<button className="bg-emerald-600 text-white">', kind: 'slip' },
+			{
+				label: 'Lint stops it as soon as the file is saved',
+				code: '5:5   error  Use the part, not a raw element: <Button> …\n5:23  error  No raw Tailwind palette. Use a token …',
+				kind: 'stop',
+			},
+			{ label: 'The agent fixes it', code: '<Button onClick={onApprove}>Approve</Button>' },
+		],
+	},
+];
+---
+
+<div class="sessions">
+	{
+		sessions.map(({ title, steps }) => (
+			<div class="session">
+				<h3>{title}</h3>
+				<ol>
+					{steps.map(({ label, code, rule, href, kind }) => (
+						<li class={kind}>
+							<span class="label">{label}</span>
+							{code && (
+								<code>
+									<span>{code}</span>
+								</code>
+							)}
+							{rule && <a href={href}>{rule}</a>}
+						</li>
+					))}
+				</ol>
+			</div>
+		))
+	}
+</div>
+
+<style>
+	.sessions {
+		display: grid;
+		gap: 2.5rem;
+	}
+	h3 {
+		color: var(--sl-color-white);
+		font-size: 1.125rem;
+		font-weight: 600;
+		letter-spacing: -0.01em;
+		line-height: 1.35;
+	}
+	ol {
+		margin: 1rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+	li {
+		padding: 0 0 1.375rem 1.25rem;
+		border-inline-start: 2px solid var(--sl-color-gray-5);
+	}
+	li:last-child {
+		padding-bottom: 0.125rem;
+	}
+	/* From the slip to the check that catches it. */
+	.slip,
+	.stop {
+		border-color: var(--marker-solid);
+	}
+	.label {
+		display: block;
+		color: var(--sl-color-gray-3);
+		font-size: 0.9375rem;
+		line-height: 1.45;
+	}
+	code,
+	li a {
+		display: block;
+		margin-top: 0.25rem;
+		color: var(--sl-color-white);
+		line-height: 1.6;
+	}
+	code {
+		font-family: var(--__sl-font-mono);
+		font-size: 0.8125rem;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+	li a {
+		text-decoration-color: var(--sl-color-gray-5);
+		text-underline-offset: 0.2em;
+	}
+	li a:hover {
+		text-decoration-color: currentColor;
+	}
+	.slip code span {
+		padding: 0.2em 0.35em;
+		margin-inline-start: -0.35em;
+		background: linear-gradient(var(--marker), var(--marker)) 0 0 / 100% 100% no-repeat;
+		box-decoration-break: clone;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.slip code span {
+			animation: mark 0.5s 0.5s ease-out backwards;
+		}
+	}
+	@keyframes mark {
+		from {
+			background-size: 0 100%;
+		}
+	}
+	@media (min-width: 60rem) {
+		.sessions {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			grid-template-rows: auto repeat(5, auto);
+			gap: 0 4rem;
+		}
+		/* The same step sits on the same row in both. */
+		.session,
+		ol {
+			display: grid;
+			grid-template-rows: subgrid;
+		}
+		.session {
+			grid-row: span 6;
+		}
+		ol {
+			grid-row: span 5;
+		}
+	}
+</style>

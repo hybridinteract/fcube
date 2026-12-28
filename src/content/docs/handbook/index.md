@@ -1,95 +1,54 @@
 ---
-title: "Engineering Standards"
-description: "Why we make the technical decisions we make."
+title: How we build software
+description: The software engineering practices we follow at Hybrid Interactive.
 sidebar:
   order: 0
   label: Overview
 ---
 
-Welcome to our engineering documentation. This guide exists to help our team build better software by understanding **why** we make certain technical decisions, not just **how**.
+These are the general practices we follow at Hybrid Interactive to develop software applications. We keep updating and improving them, step by step, in line with modern software engineering practices.
 
----
+AI agents now generate about 99% of our code. This handbook covers what stays with the developer: what to build, how to design it, and whether the result is right. The detailed rules are in [Backend](../backend/index.mdx) and [Frontend](../frontend/index.mdx).
 
-## What This Guide Is About
+## Start here
 
-Software engineering isn't just generating code—it's about solving problems in a way that's maintainable, scalable, and aligned with business needs.
-
-This documentation covers:
-
-- **Why** we structure code in certain ways
-- **What** trade-offs we're making when we choose technologies
-- **How** our decisions today affect our ability to deliver tomorrow
-
----
-
-## Core Principles
-
-### 1. Solve Real Problems
-
-Every line of code should serve a purpose. Before writing code, we ask:
-- What business problem does this solve?
-- What happens if we don't build this?
-- Is there a simpler solution?
-
-Good engineering means knowing when *not* to build something.
-
-### 2. Design Before Implementation
-
-Software architecture is about making decisions that are hard to change later:
-- How do different parts of the system communicate?
-- Where do we store and process data?
-- What happens when things fail?
-
-We document these decisions because future team members (including our future selves) need to understand the reasoning.
-
-### 3. Balance Speed and Quality
-
-Fast delivery matters, but so does:
-- **Maintainability**: Can someone else understand and modify this code?
-- **Reliability**: Does it work consistently under real-world conditions?
-- **Testability**: Can we verify it works without manual testing every time?
-
-We're not aiming for perfection—we're aiming for "good enough to evolve safely."
-
----
-
-## How We Work
-
-### Standards and Frameworks
-
-We use standardized approaches because:
-
-1. **Consistency reduces cognitive load** - Team members can navigate any project without relearning patterns
-2. **Automation becomes possible** - Common tasks can be automated when structure is predictable
-3. **Onboarding is faster** - New team members learn one pattern, not a different approach per project
-
-Standards aren't about limiting creativity—they're about focusing it on problems that actually need creative solutions.
-
-### Code Reviews and Collaboration
-
-We review each other's code not to criticize, but to:
-- Share knowledge across the team
-- Catch issues before they reach production
-- Ensure someone besides the author understands how it works
-
----
-
-## Using This Documentation
-
-- [Architecture guide](architecture.mdx): how we structure applications, organize code, and separate concerns.
+- [How our ecosystem keeps agents on track](agents.md): project setup, how the rules reach an agent, and what stops a mistake.
+- [Architecture & tech stack](architecture.mdx): how we structure and deploy applications, and why we chose these tools.
 - [Project structure](project-structure.md): where files go in a backend project.
+- [Write a blog post](write-a-post.md): publish something you learned.
 
----
+## The practices we follow
 
-## A Note on AI and Code Generation
+### Solve a real problem
 
-AI tools can generate code quickly, but they can't:
-- Understand your specific business context
-- Make architectural decisions that affect long-term maintainability
-- Know the trade-offs between different technical approaches
+Before you write code, or ask an agent to, answer three questions:
 
-Our job as engineers is to use AI as a tool while remaining responsible for the **design, architecture, and business alignment** of what we build.
+- What business problem does this solve?
+- What happens if we don't build it?
+- Is there a simpler way?
 
----
+Code is quick to produce now, but we still have to maintain it. Knowing when not to build something is part of the job.
 
-**Questions or suggestions?** This is a living document. If something is unclear or you think we should add a section, talk to the team.
+### Design first
+
+Some decisions are hard to change later: how the parts of a system talk to each other, where data is stored and processed, and what happens when something fails. Make those yourself, and write down the reason. The people who join later will need it, and so will you.
+
+### Good enough to change safely
+
+We balance speed and quality. Code doesn't have to be perfect, but it does have to be:
+
+- **Maintainable:** someone else can understand it and change it.
+- **Reliable:** it works in real conditions, every time.
+- **Testable:** we can check it without clicking through it by hand.
+
+### One way to do things
+
+Every project follows the same structure. You can find your way around one you've never opened, common tasks can be automated, and new people learn one pattern instead of one per project. It also leaves more time for the problems that need a new idea.
+
+### Review every change
+
+We review each other's code, whether a person or an agent wrote it. Reviews spread knowledge, catch problems before production, and make sure someone besides the author understands how it works.
+
+## Something unclear or missing?
+
+Tell the team, or use "Edit page" at the bottom of any page.

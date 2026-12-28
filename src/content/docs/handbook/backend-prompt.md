@@ -6,6 +6,10 @@ sidebar:
   label: Backend prompt
 ---
 
+:::note
+Projects made from `fastapi-template` don't need this. Their rules load by themselves, and they win where this text differs. See [How our ecosystem keeps agents on track](agents.md).
+:::
+
 Copy the text block below to use as an AI prompt (e.g., in `.cursorrules` or Claude/ChatGPT instructions) or simply share it as a reference guide for developers.
 
 ```markdown

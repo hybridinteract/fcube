@@ -48,7 +48,7 @@ export default defineConfig({
 	integrations: [
 		starlight({
 			title: 'Hybrid Interactive Engineering',
-			description: 'How Hybrid Interactive builds backends and frontends: conventions, guides and posts.',
+			description: 'The developer reference for Hybrid Interactive: project setup, rules, engineering practices, and how we keep AI agents on track.',
 			customCss: ['./src/styles/site.css'],
 			lastUpdated: true,
 			credits: false,
