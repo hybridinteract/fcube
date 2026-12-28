@@ -1,0 +1,9 @@
+---
+import BlogFrame from '../../components/BlogFrame.astro';
+import PostList from '../../components/PostList.astro';
+import { getPosts } from '../../lib/content';
+---
+
+<BlogFrame title="Blog" heading="Blog" intro="What broke, what we changed and what we would do again, by the people who did it.">
+	<PostList posts={await getPosts()} />
+</BlogFrame>

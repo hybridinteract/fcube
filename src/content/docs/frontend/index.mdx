@@ -1,0 +1,23 @@
+---
+title: Frontend
+description: How we build Next.js frontends, read from the nextjs-template repo.
+sidebar:
+  order: 0
+  label: Overview
+---
+
+import PageList from '../../../components/PageList.astro';
+
+Every frontend starts as a copy of [nextjs-template](https://github.com/hybridinteract/nextjs-template). These pages are read from that repo when the site is built, so a rule is changed there and never here.
+
+The same files guide the coding agents. See [how a rule reaches the agent](../handbook/agents.md#how-a-rule-reaches-the-agent).
+
+## Start here
+
+<PageList section="frontend" />
+
+## Rules
+
+One rule per page. `CLAUDE.md` in the template has the short version, and each page here has the rest: what the rule is, how it works, what was left undone on purpose, and how to check the page is still true.
+
+<PageList section="frontend" folder="rules" />

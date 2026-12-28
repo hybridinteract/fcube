@@ -1,0 +1,6 @@
+[submodule "sources/fastapi-template"]
+	path = sources/fastapi-template
+	url = https://github.com/hybridinteract/fastapi-template.git
+[submodule "sources/nextjs-template"]
+	path = sources/nextjs-template
+	url = https://github.com/hybridinteract/nextjs-template.git

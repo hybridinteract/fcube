@@ -1,0 +1,26 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BlogFrame from '../../../components/BlogFrame.astro';
+import PostList from '../../../components/PostList.astro';
+import { countTags, getPosts } from '../../../lib/content';
+
+export const getStaticPaths = (async () => {
+	const posts = await getPosts();
+	return countTags(posts).map(([tag]) => ({
+		params: { tag },
+		props: { posts: posts.filter(({ data }) => data.tags.includes(tag)) },
+	}));
+}) satisfies GetStaticPaths;
+
+const { tag } = Astro.params;
+const { posts } = Astro.props;
+---
+
+<BlogFrame
+	title={`Posts about ${tag}`}
+	heading={`Posts about ${tag}`}
+	intro={posts.length === 1 ? 'One post so far.' : `${posts.length} posts, newest first.`}
+	currentTag={tag}
+>
+	<PostList {posts} />
+</BlogFrame>

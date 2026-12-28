@@ -1,0 +1,86 @@
+---
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+import PageActions from './PageActions.astro';
+import { formatDate } from '../lib/site';
+import { githubUrl } from '../lib/sources';
+
+const { entry, id, lastUpdated } = Astro.locals.starlightRoute;
+const { source } = entry.data;
+// The landing page and the blog bring their own heading.
+const { pathname } = Astro.url;
+const ownHeading = pathname === '/' || pathname.startsWith('/blog/');
+const updated = lastUpdated && formatDate(lastUpdated);
+---
+
+{!ownHeading && <Default />}
+{
+	entry.body && (
+		<div class="meta" data-pagefind-ignore>
+			{source && (
+				<p>
+					Lives in{' '}
+					<a href={githubUrl(source.repo, 'blob', source.path)}>
+						{source.repo.split('/')[1]}/{source.path}
+					</a>
+					{updated && <span class="updated">Updated {updated}</span>}
+				</p>
+			)}
+			<PageActions src={`/${id}.md`} />
+		</div>
+	)
+}
+{
+	source?.appliesTo && (
+		<details class="applies" data-pagefind-ignore>
+			<summary>
+				Applies when you edit {source.appliesTo.length} {source.appliesTo.length === 1 ? 'path' : 'paths'}
+			</summary>
+			<ul>
+				{source.appliesTo.map((glob) => (
+					<li>
+						<code>{glob}</code>
+					</li>
+				))}
+			</ul>
+		</details>
+	)
+}
+
+<style>
+	.meta {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0.375rem 2rem;
+		margin-top: 0.875rem;
+		color: var(--sl-color-gray-3);
+		font-size: var(--sl-text-sm);
+	}
+	.meta a {
+		color: var(--sl-color-gray-2);
+		text-decoration-color: var(--sl-color-gray-5);
+		text-underline-offset: 0.2em;
+		overflow-wrap: anywhere;
+	}
+	.meta a:hover {
+		color: var(--sl-color-white);
+		text-decoration-color: currentColor;
+	}
+	.updated {
+		margin-inline-start: 1rem;
+		white-space: nowrap;
+	}
+	.applies {
+		margin-top: 0.75rem;
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-3);
+	}
+	.applies summary {
+		cursor: pointer;
+	}
+	.applies ul {
+		margin-block: 0.5rem 0;
+		padding-inline-start: 1.125rem;
+		list-style: none;
+	}
+</style>

@@ -1,0 +1,51 @@
+---
+import { getPages } from '../lib/content';
+
+/** Links to every page of a folder, with its description, so a new rule shows up by itself. */
+interface Props {
+	section: string;
+	folder?: string;
+}
+const { section, folder } = Astro.props;
+const pages = (await getPages(section)).filter(({ id }) => {
+	const rest = id.split('/').slice(1);
+	return folder ? rest[0] === folder && rest.length > 1 : rest.length === 1;
+});
+---
+
+<ul class="not-content">
+	{
+		pages.map(({ id, data }) => (
+			<li>
+				<a href={`/${id}/`}>{data.title}</a>
+				{data.description && <p>{data.description}</p>}
+			</li>
+		))
+	}
+</ul>
+
+<style>
+	ul {
+		margin-top: 1rem;
+		padding: 0;
+		list-style: none;
+	}
+	li {
+		padding-block: 0.875rem;
+		border-top: 1px solid var(--sl-color-gray-6);
+	}
+	a {
+		color: var(--sl-color-white);
+		font-weight: 500;
+		text-decoration: none;
+	}
+	a:hover {
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+	p {
+		margin-top: 0.125rem;
+		color: var(--sl-color-gray-3);
+		font-size: 0.9375rem;
+	}
+</style>

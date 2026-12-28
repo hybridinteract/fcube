@@ -1,0 +1,28 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BlogFrame from '../../../components/BlogFrame.astro';
+import PostList from '../../../components/PostList.astro';
+import { authors } from '../../../lib/authors';
+import { getPosts } from '../../../lib/content';
+
+export const getStaticPaths = (async () => {
+	const posts = await getPosts();
+	return Object.entries(authors)
+		.map(([author, { name }]) => ({
+			params: { author },
+			props: { name, posts: posts.filter(({ data }) => data.authors.includes(author)) },
+		}))
+		.filter(({ props }) => props.posts.length > 0);
+}) satisfies GetStaticPaths;
+
+const { name, posts } = Astro.props;
+---
+
+<BlogFrame
+	title={`Posts by ${name}`}
+	heading={`Posts by ${name}`}
+	intro={posts.length === 1 ? 'One post so far.' : `${posts.length} posts, newest first.`}
+	currentTag=" "
+>
+	<PostList {posts} />
+</BlogFrame>

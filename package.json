@@ -1,0 +1,29 @@
+{
+  "name": "engineering-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "node scripts/serve.mjs dist 4321",
+    "types": "astro check",
+    "check": "node scripts/check-links.mjs && node scripts/check-private.ts",
+    "new-post": "node scripts/new-post.mjs"
+  },
+  "dependencies": {
+    "@astrojs/markdown-satteri": "0.5.1",
+    "@astrojs/rss": "4.0.20",
+    "@astrojs/starlight": "0.43.4",
+    "astro": "7.5.3",
+    "mermaid": "13.0.0",
+    "satteri": "0.11.7"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "typescript": "6.0.3"
+  }
+}

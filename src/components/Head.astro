@@ -1,0 +1,13 @@
+---
+import { Font } from 'astro:assets';
+import Default from '@astrojs/starlight/components/Head.astro';
+import Mermaid from './Mermaid.astro';
+
+const { entry, id } = Astro.locals.starlightRoute;
+---
+
+<Default />
+<Font cssVariable="--font-sans" preload />
+<Font cssVariable="--font-mono" />
+{entry.body && id !== '404' && <link rel="alternate" type="text/markdown" href={`/${id}.md`} />}
+{entry.body?.includes('```mermaid') && <Mermaid />}
